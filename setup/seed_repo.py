@@ -1,4 +1,7 @@
-"""Create your own sandbox repo on GitHub with real work in it for the team.
+"""Create your own practice repo on GitHub with real work in it for the team.
+
+It copies the bill-splitter app from its own repo (APP_REPO) into your account,
+then adds issues and pull requests. The agents work on that copy.
 
   uv run setup/seed_repo.py                 # creates <you>/bill-splitter-sandbox (private)
   uv run setup/seed_repo.py --name my-repo --public
@@ -28,7 +31,7 @@ from github import Auth, Github, GithubException
 
 from lab.config import ROOT, github_token
 
-SANDBOX = ROOT / "sandbox_repo"
+APP_REPO = "https://github.com/Srikanthdongalajsr/bill-splitter"
 AUTHOR = ["-c", "user.name=Lab Seeder", "-c", "user.email=seed@example.invalid"]
 
 
@@ -119,6 +122,12 @@ def main():
     parser.add_argument("--public", action="store_true")
     args = parser.parse_args()
 
+    work = Path(tempfile.mkdtemp(prefix="sandbox_"))
+    try:  # get the app first, so nothing is created on GitHub if this fails
+        git(work, "clone", "-q", APP_REPO, ".")
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"Could not download {APP_REPO}: {e.stderr.strip()}")
+
     gh = Github(auth=Auth.Token(github_token()))
     me = gh.get_user()
     try:
@@ -129,13 +138,8 @@ def main():
                  "Delete it or pick another --name.")
     print(f"Created {repo.full_name}")
 
-    work = Path(tempfile.mkdtemp(prefix="sandbox_"))
     try:
-        shutil.copytree(SANDBOX, work, dirs_exist_ok=True)
-        git(work, "init", "-q", "-b", "main")
-        git(work, "add", "-A")
-        git(work, "commit", "-q", "-m", "bill-splitter v0.1.0: equal split, balances, settle up, CLI")
-        git(work, "remote", "add", "origin", f"https://x-access-token:{github_token()}@github.com/{repo.full_name}.git")
+        git(work, "remote", "set-url", "origin", f"https://x-access-token:{github_token()}@github.com/{repo.full_name}.git")
         git(work, "push", "-q", "-u", "origin", "main")
         repo.create_git_release("v0.1.0", "v0.1.0", "First release: equal split, balances, settle up, CLI.",
                                 target_commitish="main")

@@ -6,6 +6,15 @@ A team of AI agents that looks after a real GitHub repo.
 - **Cody** reviews pull requests and runs their tests.
 - **Rel** prepares releases.
 
+## Two repos
+
+| Repo | What it is |
+|---|---|
+| `github-agent-team` | This one: the agents and our MCP server |
+| [`bill-splitter`](https://github.com/Srikanthdongalajsr/bill-splitter) | A small app, the project the agents look after |
+
+`setup/seed_repo.py` copies `bill-splitter` into your own account as `bill-splitter-sandbox` and adds issues and pull requests. The agents work on your copy.
+
 ## Two MCP servers
 
 | Server | What it is | Why |
@@ -23,7 +32,7 @@ cd github-agent-team
 uv sync
 gh auth login                      # browser login; the code reads the token with `gh auth token`
 cp .env.example .env               # put your GROQ_API_KEY in it
-uv run setup/seed_repo.py          # creates your private sandbox repo with issues and PRs
+uv run setup/seed_repo.py          # copies bill-splitter into your account, with issues and PRs
 uv run setup/check_setup.py        # every line should say OK
 ```
 
