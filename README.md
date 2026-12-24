@@ -82,6 +82,6 @@ The code behind it is in `lab/guard.py`.
 |---|---|---|
 | `ours` | `server/mcp_server.py`, our own (local) | Three basic tools, to show how a server is made |
 | `github` | GitHub's official MCP server (remote) | We use its tools as they are and never rebuild them |
-| `team` | `server/team_tools.py`, our own (local, MCP SDK version 2) | Only the gaps: `run_pr_tests`, `pr_risk_report`, `changes_since_release`, plus a review checklist (resource) and a `review_pr` prompt |
+| `team` | `server/team_tools.py`, our own (local, MCP SDK version 2) | Only the gaps: `run_pr_tests`, `pr_risk_report`, `changes_since_release` |
 
 Each specialist loads only its own tools. The list is `AGENT_TOOLS` in `lab/connections.py`.

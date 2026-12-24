@@ -21,13 +21,9 @@ async def main():
     owner, repo = github_repo()
     client = MultiServerMCPClient({"github": github_connection(tools=AGENT_TOOLS["cody"]["github"]), "team": team_connection()})
 
-    # 1. What does our server offer? Tools, a resource and a prompt.
+    # 1. What does our server offer?
     team_tools = {t.name: t for t in await client.get_tools(server_name="team")}
     print("Our tools:", ", ".join(team_tools))
-    checklist = await client.get_resources("team", uris="team://review-checklist")
-    print("Resource:", checklist[0].as_string().splitlines()[0])
-    prompt = await client.get_prompt("team", "review_pr", arguments={"owner": owner, "repo": repo, "pull_number": str(PR)})
-    print("Prompt:", prompt[0].content.splitlines()[0])
 
     # 2. Test each tool directly, no LLM involved.
     checks = {
