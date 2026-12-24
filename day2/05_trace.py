@@ -8,10 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lab.config import PR
 from lab.guard import Tracer, run
 from lab.team import build_supervisor_team
 
-REQUEST = "Is PR #5 safe to merge?"
+REQUEST = f"Is PR #{PR} safe to merge?"
 
 
 async def main():

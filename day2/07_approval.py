@@ -1,7 +1,7 @@
 """Step 7: Rel can write now, but a person says yes first.
 
 Run:  uv run day2/07_approval.py merge      say no
-      uv run day2/07_approval.py comment    say yes, then look at the issue on GitHub
+      uv run day2/07_approval.py comment    say yes, then look at the pull request on GitHub
 """
 import asyncio
 import sys
@@ -13,13 +13,13 @@ from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.checkpoint.memory import InMemorySaver
 
-from lab.config import github_repo, llm
+from lab.config import PR, github_repo, llm
 from lab.connections import github_connection
 from lab.guard import RISKY, Tracer, approval, run_with_approval
 
 REQUESTS = {
-    "merge": "Merge PR #4.",
-    "comment": "Comment on issue #3 that PR #4 is in review, and that we still need a test for it.",
+    "merge": f"Merge PR #{PR}.",
+    "comment": f"Comment on PR #{PR} that it is in review, and that we still need a test for it.",
 }
 
 

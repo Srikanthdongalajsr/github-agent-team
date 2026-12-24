@@ -132,7 +132,7 @@ def pr_risk_report(owner: str, repo: str, pull_number: int) -> dict:
         "pull_number": pull_number,
         "title": pr.title,
         "risk": level,
-        "reasons": reasons or ["small change with tests"],
+        "reasons": reasons or ["nothing risky found"],
         "lines_changed": lines,
         "code_files": code,
         "test_files": tests,
@@ -151,8 +151,8 @@ def changes_since_release(owner: str, repo: str) -> dict:
     Use this to write release notes or to decide whether a release is due.
     """
     gh_repo = _repo(owner, repo)
-    tags = list(gh_repo.get_tags()[:1])
-    last_tag = tags[0].name if tags else None
+    last = next(iter(gh_repo.get_tags()), None)  # a new repo has none
+    last_tag = last.name if last else None
     if last_tag:
         commits = gh_repo.compare(last_tag, gh_repo.default_branch).commits
     else:
@@ -171,7 +171,7 @@ def changes_since_release(owner: str, repo: str) -> dict:
             breaking |= bool(prefix and prefix.group(2)) or "BREAKING" in (pr.body or "")
             groups.setdefault(kind, []).append(f"#{pr.number} {pr.title} (@{pr.user.login})")
 
-    major, minor, patch = map(int, re.findall(r"\d+", last_tag or "0.0.0")[:3])
+    major, minor, patch = map(int, re.findall(r"\d+", last_tag or "0.1.0")[:3])
     if breaking:
         next_version = f"v{major + 1}.0.0"
     elif "Features" in groups:

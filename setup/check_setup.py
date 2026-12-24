@@ -62,8 +62,15 @@ def groq():
 
 
 def sandbox():
-    from lab.config import github_repo
-    return "/".join(github_repo())
+    from github import Auth, Github
+    from lab.config import github_repo, github_token
+    name = "/".join(github_repo())
+    try:
+        repo = Github(auth=Auth.Token(github_token())).get_repo(name)
+    except Exception:
+        raise RuntimeError(f"can't open {name}. Create it first, then fix GITHUB_REPO in .env")
+    assert repo.has_issues, "turn on Issues in the repo settings"
+    return f"({name})"
 
 
 print("Checking your setup...")
@@ -75,5 +82,5 @@ check("GitHub login", github_login)
 check("GitHub MCP server", github_mcp)
 check("Our MCP server", our_server)
 check("Groq key", groq)
-check("Sandbox repo in .env (run setup/seed_repo.py)", sandbox)
+check("Your bill-splitter repo", sandbox)
 print("\nAll good. See you in the workshop!" if all(results) else "\nFix the lines marked FIX, then run this again.")

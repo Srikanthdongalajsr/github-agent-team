@@ -36,7 +36,7 @@ async def main():
     await load("Every toolset (/x/all)", everything)
     await load("Default toolsets", github_connection(readonly=False))
     await load("Default, read-only", github_connection())
-    await load("Only Cody's 3 tools (X-MCP-Tools)", github_connection(tools=AGENT_TOOLS["cody"]["github"]))
+    await load("Only Cody's tools (X-MCP-Tools)", github_connection(tools=AGENT_TOOLS["cody"]["github"]))
 
 
 asyncio.run(main())

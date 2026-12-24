@@ -12,6 +12,9 @@ load_dotenv(ROOT / ".env")
 
 GITHUB_MCP_URL = "https://api.githubcopilot.com/mcp/"
 
+# The pull request your agent wrote in Lab 1. If yours has another number, add PR_NUMBER=... to .env
+PR = int(os.getenv("PR_NUMBER") or 3)
+
 
 @cache
 def github_token() -> str:
@@ -27,10 +30,10 @@ def github_token() -> str:
 
 
 def github_repo() -> tuple[str, str]:
-    """The sandbox repo from .env, as (owner, repo)."""
+    """Your copy of bill-splitter from .env, as (owner, repo)."""
     full_name = os.getenv("GITHUB_REPO", "").strip()
     if "/" not in full_name:
-        raise RuntimeError("Set GITHUB_REPO=<owner>/<repo> in .env (your sandbox repo).")
+        raise RuntimeError("Set GITHUB_REPO=<owner>/<repo> in .env (your copy of bill-splitter).")
     owner, repo = full_name.split("/", 1)
     return owner, repo
 

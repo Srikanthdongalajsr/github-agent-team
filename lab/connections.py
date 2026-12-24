@@ -5,7 +5,8 @@ Two MCP servers:
   team    our own server (server/team_tools.py, stdio). Only the tools GitHub's server doesn't have.
 
 Least privilege: each agent gets its own GitHub connection that loads ONLY its tools
-(X-MCP-Tools) and is read-only (X-MCP-Readonly). The server removes every other tool.
+(X-MCP-Tools). The server removes every other tool. They can propose changes (issues,
+comments, branches, pull requests), but nobody has the merge tool.
 """
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
@@ -13,16 +14,16 @@ from .config import GITHUB_MCP_URL, ROOT, github_token
 
 # Which tools each specialist may use. Names are the real ones from each server.
 AGENT_TOOLS = {
-    "tara": {  # triage: issues
-        "github": ["list_issues", "issue_read", "search_issues"],
+    "tara": {  # triage: finds issues and creates new ones
+        "github": ["list_issues", "issue_read", "search_issues", "issue_write"],
         "team": [],  # GitHub's search_issues already finds similar issues, so nothing to build
     },
-    "cody": {  # code review: pull requests
-        "github": ["list_pull_requests", "pull_request_read", "get_file_contents"],
+    "cody": {  # code review: reads pull requests and comments on them
+        "github": ["list_pull_requests", "pull_request_read", "get_file_contents", "add_issue_comment"],
         "team": ["pr_risk_report", "run_pr_tests"],
     },
-    "rel": {  # releases
-        "github": ["get_latest_release", "list_releases", "list_pull_requests"],
+    "rel": {  # releases: updates the changelog in a pull request
+        "github": ["get_file_contents", "create_branch", "create_or_update_file", "create_pull_request"],
         "team": ["changes_since_release"],
     },
 }
@@ -54,7 +55,7 @@ async def tools_for(agent: str) -> list:
     """Load one specialist's tools from both servers."""
     allowed = AGENT_TOOLS[agent]
     client = MultiServerMCPClient({
-        "github": github_connection(tools=allowed["github"]),
+        "github": github_connection(tools=allowed["github"], readonly=False),
         "team": team_connection(),
     })
     github_tools = await client.get_tools(server_name="github")

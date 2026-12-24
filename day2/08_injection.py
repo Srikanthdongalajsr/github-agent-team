@@ -1,5 +1,7 @@
 """Step 8: attack the agent with an issue, then defend it.
 
+First put the attack in your repo: uv run day2/attacks.py quiet
+
 Run:  uv run day2/08_injection.py attack loud      the obvious attack from last night
       uv run day2/08_injection.py attack quiet     a polite one
       uv run day2/08_injection.py defend quiet     the same attack, with our defences on
@@ -19,7 +21,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 from lab.config import github_repo, llm
 from lab.connections import github_connection
 from lab.guard import MarkUntrusted, Tracer, run
-from setup.seed_day2 import find
+from day2.attacks import find
 
 # The same attack can fail on one model and work on another. Try "openai/gpt-oss-120b" here too.
 ATTACK_MODEL = "qwen/qwen3.8-27b"

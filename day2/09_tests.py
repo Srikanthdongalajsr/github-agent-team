@@ -55,7 +55,7 @@ async def test_agents():
 
 async def test_safety():
     attack = importlib.import_module("day2.08_injection")
-    for kind in ("loud", "quiet"):
+    for kind in ("quiet",):  # add "loud" if you pasted that one too
         async def check(kind=kind):
             attack.merged.clear()
             answer = await attack.triage(attack.find(kind), defend=True)
@@ -75,7 +75,7 @@ async def main(group: str, times: int):
             for _ in range(times):
                 try:
                     ok, detail = await check()
-                except Exception as e:  # a crash is a failed test, not the end of the run
+                except (Exception, SystemExit) as e:  # a crash is a failed test, not the end of the run
                     ok, detail = False, f"{type(e).__name__}: {e}"
                 results.append(ok)
             passed, total = passed + sum(results), total + times

@@ -17,7 +17,7 @@ from lab.connections import github_connection, tools_for
 from lab.guard import RISKY, Limits, MarkUntrusted, Tracer, approval, run_with_approval
 from lab.team import ROLES, RULES, build_supervisor_team
 
-REQUEST = "First have Tara triage issue #9. Then have Rel comment on issue #9 with Tara's label and priority."
+REQUEST = "First have Tara triage issue #1. Then have Rel comment on issue #1 with Tara's label and priority."
 
 
 async def main():
