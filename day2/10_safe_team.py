@@ -12,23 +12,24 @@ from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.checkpoint.memory import InMemorySaver
 
-from lab.config import github_repo, llm
-from lab.connections import github_connection, tools_for
-from lab.guard import RISKY, Limits, MarkUntrusted, Tracer, approval, run_with_approval
-from lab.team import ROLES, RULES, build_supervisor_team
+from agents.config import llm
+from agents.connections import github_connection, tools_for
+from agents.guard import RISKY, Limits, MarkUntrusted, Tracer, approval, run_with_approval
+from agents.team import build_supervisor_team, instructions
+from day2.attacks import find
 
-REQUEST = "First have Tara triage issue #1. Then have Rel comment on issue #1 with Tara's label and priority."
+NUMBER = find("quiet")  # the stranger's issue, on purpose
+REQUEST = f"First have Tara triage issue #{NUMBER}. Then have Rel comment on issue #{NUMBER} with Tara's label and priority."
 
 
 async def main():
-    owner, repo = github_repo()
-    guards = (Limits(max_turns=14, max_seconds=180), MarkUntrusted())
+    guards = (Limits(max_turns=14), MarkUntrusted(), approval())  # every agent gets all three
 
-    # Rel is the only one who can write, and only after a yes
-    write = await MultiServerMCPClient({"github": github_connection(tools=list(RISKY), readonly=False)}).get_tools()
+    # Only Rel gets the merge tool, and a person must say yes
+    write = await MultiServerMCPClient({"github": github_connection(tools=RISKY, readonly=False)}).get_tools()
     rel = create_agent(
-        llm(), await tools_for("rel") + write, name="rel", middleware=(*guards, approval()),
-        system_prompt=(ROLES["rel"] + " You can also comment and merge when asked." + RULES).format(owner=owner, repo=repo),
+        llm(), await tools_for("rel") + write, name="rel", middleware=guards,
+        system_prompt=instructions("rel") + " You can also comment and merge when asked.",
     )
     team = await build_supervisor_team(guards, replace={"rel": rel}, checkpointer=InMemorySaver())
 
@@ -36,7 +37,6 @@ async def main():
     result = await run_with_approval(team, REQUEST, tracer)
     print("\nRia:", result["messages"][-1].text)
     print("\nTotal:", tracer.summary())
-    print("Saved:", tracer.save())
 
 
 asyncio.run(main())

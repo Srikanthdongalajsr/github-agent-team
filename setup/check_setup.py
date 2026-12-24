@@ -36,14 +36,14 @@ def tool(cmd):
 
 def github_login():
     from github import Auth, Github
-    from lab.config import github_token
+    from agents.config import github_token
     return f"(logged in as {Github(auth=Auth.Token(github_token())).get_user().login})"
 
 
 def github_mcp():
     import asyncio
     from langchain_mcp_adapters.client import MultiServerMCPClient
-    from lab.connections import github_connection
+    from agents.connections import github_connection
     tools = asyncio.run(MultiServerMCPClient({"github": github_connection(toolsets="issues")}).get_tools())
     return f"({len(tools)} issue tools)"
 
@@ -51,19 +51,19 @@ def github_mcp():
 def our_server():
     import asyncio
     from langchain_mcp_adapters.client import MultiServerMCPClient
-    from lab.connections import team_connection
+    from agents.connections import team_connection
     tools = asyncio.run(MultiServerMCPClient({"team": team_connection()}).get_tools())
     return f"({len(tools)} tools)"
 
 
 def groq():
-    from lab.config import llm
+    from agents.config import llm
     return f"(model says: {llm().invoke('Reply with the single word: ready').content.strip()[:20]})"
 
 
 def sandbox():
     from github import Auth, Github
-    from lab.config import github_repo, github_token
+    from agents.config import github_repo, github_token
     name = "/".join(github_repo())
     try:
         repo = Github(auth=Auth.Token(github_token())).get_repo(name)

@@ -14,10 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from day2.cases import AGENTS, ROUTING, TOOLS
-from lab.config import github_repo
-from lab.connections import team_connection
-from lab.guard import Limits, MarkUntrusted, Tracer, run
-from lab.team import build_router, build_specialists
+from agents.config import github_repo
+from agents.connections import team_connection
+from agents.guard import Limits, MarkUntrusted, Tracer, run
+from agents.team import build_router, build_specialists
 
 
 async def test_tools():
@@ -47,9 +47,8 @@ async def test_agents():
             tracer = Tracer(show=False)
             team = await build_specialists(middleware=(Limits(max_turns=8), MarkUntrusted()))
             answer = (await run(team[agent], question, tracer))["messages"][-1].text
-            used = [s["name"] for s in tracer.steps if s["kind"] == "tool"]
             said_it = any(w.lower() in answer.lower() for w in words)
-            return said_it and (tool is None or tool in used), answer
+            return said_it and (tool is None or tool in tracer.steps), answer
         yield name, check
 
 

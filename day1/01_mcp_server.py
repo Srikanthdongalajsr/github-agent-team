@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from lab.config import github_repo, llm
-from lab.connections import our_server
+from agents.config import github_repo, llm
+from agents.connections import our_server
 
 TASKS = {
     "repos": "Show my GitHub repos.",

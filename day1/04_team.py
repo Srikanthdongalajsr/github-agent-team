@@ -1,9 +1,9 @@
-"""Step 4: the team. Same specialists, two patterns. Look at your repo on GitHub after each request.
+"""Step 4: the team. Same specialists, two ways of working. Look at your repo on GitHub after each request.
 
 Run:  uv run day1/04_team.py handoff 1        Tara files a new issue
       uv run day1/04_team.py handoff 2        Cody reviews your agent's code, on the pull request
       uv run day1/04_team.py handoff 3        Rel updates the changelog (first merge PR #2 yourself, on GitHub)
-      uv run day1/04_team.py supervisor 2     the same team, the other pattern
+      uv run day1/04_team.py supervisor 2     the same team, working the other way
       uv run day1/04_team.py handoff "your own request"
 """
 import asyncio
@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lab.config import PR
-from lab.team import build_handoff_team, build_supervisor_team, start_state
+from agents.config import PR
+from agents.team import build_supervisor_team, run_handoff_team
 
 REQUESTS = {
     "1": "A user reports: splitting a bill with an empty list of friends crashes. If we don't know about it yet, file an issue.",
@@ -22,19 +22,20 @@ REQUESTS = {
 }
 
 
-async def main(pattern: str, which: str):
+async def main(way: str, which: str):
     request = REQUESTS.get(which, which)
-    print("Request:", request, "\nWorking, this can take a minute or two...", flush=True)
-    if pattern == "supervisor":
+    print("Request:", request, "\n", flush=True)
+    if way == "supervisor":
         ria = await build_supervisor_team()
         result = await ria.ainvoke({"messages": [{"role": "user", "content": request}]})
-        calls = [c["name"] for m in result["messages"] for c in getattr(m, "tool_calls", [])]
-        print(f"\nRia asked: {calls}\n{result['messages'][-1].content}")
+        for message in result["messages"]:
+            for call in getattr(message, "tool_calls", []):
+                print(f"[ria: {call['name']}] {call['args']['task']}")
+        print("\nria:", result["messages"][-1].text)
     else:
-        team = await build_handoff_team()
-        result = await team.ainvoke(start_state(request))
-        for m in result["messages"][1:]:
-            print(m.content if m.content.startswith("[") else f"\n{m.name}: {m.content}")
+        print(await run_handoff_team(request))
 
 
-asyncio.run(main(*(sys.argv[1:] + ["handoff", "1"][len(sys.argv) - 1:])[:2]))
+way = sys.argv[1] if len(sys.argv) > 1 else "handoff"
+which = sys.argv[2] if len(sys.argv) > 2 else "1"
+asyncio.run(main(way, which))

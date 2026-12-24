@@ -8,8 +8,8 @@ import streamlit as st
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from lab.config import github_repo, llm
-from lab.connections import github_connection, our_server
+from agents.config import github_repo, llm
+from agents.connections import github_connection, our_server
 
 GITHUB_TOOLS = ["search_repositories", "list_issues", "issue_write", "get_file_contents",
                 "create_branch", "create_or_update_file", "create_pull_request"]  # no merge tool

@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from lab.config import PR, github_repo, llm
-from lab.connections import AGENT_TOOLS, github_connection, team_connection
+from agents.config import PR, github_repo, llm
+from agents.connections import AGENT_TOOLS, github_connection, team_connection
 
 
 async def main():

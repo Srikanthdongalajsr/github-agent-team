@@ -13,9 +13,9 @@ from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.checkpoint.memory import InMemorySaver
 
-from lab.config import PR, github_repo, llm
-from lab.connections import github_connection
-from lab.guard import RISKY, Tracer, approval, run_with_approval
+from agents.config import PR, github_repo, llm
+from agents.connections import github_connection
+from agents.guard import RISKY, Tracer, approval, run_with_approval
 
 REQUESTS = {
     "merge": f"Merge PR #{PR}.",

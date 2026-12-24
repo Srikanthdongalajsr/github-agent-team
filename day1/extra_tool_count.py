@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from lab.config import GITHUB_MCP_URL
-from lab.connections import AGENT_TOOLS, github_connection
+from agents.config import GITHUB_MCP_URL
+from agents.connections import AGENT_TOOLS, github_connection
 
 
 def cost(tools) -> int:

@@ -51,7 +51,7 @@ Use a new copy, not a fork: GitHub turns Issues off in forks.
 | 4 | `uv run day1/04_team.py handoff 1` | Tara files a new issue |
 | 4 | `handoff 2` | Cody posts a review on PR #3 |
 | 4 | `handoff 3` | Rel opens a changelog pull request |
-| 4 | `supervisor 2` | The same team, the other pattern |
+| 4 | `supervisor 2` | The same team, working the other way |
 
 **Prefer a chat page to the terminal?** Run `uv run streamlit run app.py`. Pick what the agent can use on the left, then ask it anything. You'll see every tool it calls.
 
@@ -74,7 +74,7 @@ Before step 8, run `uv run day2/attacks.py quiet` and paste what it prints into 
 | 9 | `uv run day2/09_tests.py` | Your pass rate |
 | 10 | `uv run day2/10_safe_team.py` | Everything together |
 
-The code behind it is in `lab/guard.py`.
+The code behind it is in `agents/guard.py`.
 
 ## The MCP servers
 
@@ -84,4 +84,4 @@ The code behind it is in `lab/guard.py`.
 | `github` | GitHub's official MCP server (remote) | We use its tools as they are and never rebuild them |
 | `team` | `server/team_tools.py`, our own (local, MCP SDK version 2) | Only the gaps: `run_pr_tests`, `pr_risk_report`, `changes_since_release` |
 
-Each specialist loads only its own tools. The list is `AGENT_TOOLS` in `lab/connections.py`.
+Each specialist loads only its own tools. The list is `AGENT_TOOLS` in `agents/connections.py`.

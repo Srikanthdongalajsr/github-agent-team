@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from langchain.agents import create_agent
 
-from lab.config import llm
+from agents.config import llm
 
 
 def read_json(url: str, **params) -> dict:

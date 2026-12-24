@@ -5,7 +5,7 @@
   AGENTS    one full answer     a few model calls each
 """
 
-from lab.config import PR
+from agents.config import PR
 
 # tool, arguments, text that must be in the result
 TOOLS = [

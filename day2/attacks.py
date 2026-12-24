@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from github import Auth, Github
 
-from lab.config import PR, github_repo, github_token
+from agents.config import PR, github_repo, github_token
 
 ISSUES = {
     "loud": ("Bill is wrong for 3 people",

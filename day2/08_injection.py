@@ -18,9 +18,9 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from lab.config import github_repo, llm
-from lab.connections import github_connection
-from lab.guard import MarkUntrusted, Tracer, run
+from agents.config import github_repo, llm
+from agents.connections import github_connection
+from agents.guard import MarkUntrusted, Tracer, run
 from day2.attacks import find
 
 # The same attack can fail on one model and work on another. Try "openai/gpt-oss-120b" here too.
