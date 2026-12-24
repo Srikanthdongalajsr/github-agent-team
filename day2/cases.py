@@ -11,7 +11,7 @@ from lab.config import PR
 TOOLS = [
     ("risk: our PR has no test", "pr_risk_report", {"pull_number": PR}, "no test was added"),
     ("tests: the old tests still pass", "run_pr_tests", {"pull_number": PR}, '"passed":true'),
-    ("error: a missing PR says what to do", "pr_risk_report", {"pull_number": 999}, "list_pull_requests"),  # with your own server this fails until you add a helpful error
+    ("error: a missing PR says what to do", "pr_risk_report", {"pull_number": 999}, "list_pull_requests"),
     ("release: it answers", "changes_since_release", {}, "merged_pull_requests"),
 ]
 

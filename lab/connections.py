@@ -8,8 +8,6 @@ Least privilege: each agent gets its own GitHub connection that loads ONLY its t
 (X-MCP-Tools). The server removes every other tool. They can propose changes (issues,
 comments, branches, pull requests), but nobody has the merge tool.
 """
-import os
-
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from .config import GITHUB_MCP_URL, ROOT, github_token
@@ -46,8 +44,6 @@ def github_connection(tools: list[str] | None = None, toolsets: str | None = Non
 def our_server(file: str) -> dict:
     """A connection to a server in the server folder. The client starts it as a child process (stdio)."""
     path = ROOT / "server" / file
-    if not path.exists():
-        raise SystemExit(f"server/{file} not found. Create it first (stuck? copy server/my_server_step1.py).")
     return {
         "transport": "stdio",
         "command": "uv",  # the server has its own project, so it can use MCP SDK version 2
@@ -57,8 +53,8 @@ def our_server(file: str) -> dict:
 
 
 def team_connection() -> dict:
-    """The server the team uses. To use yours, put TEAM_SERVER=my_server.py in .env."""
-    return our_server(os.getenv("TEAM_SERVER") or "team_tools.py")
+    """The extra tools our team needs."""
+    return our_server("team_tools.py")
 
 
 async def tools_for(agent: str) -> list:

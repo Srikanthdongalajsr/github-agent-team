@@ -16,14 +16,18 @@ GITHUB_TOOLS = ["search_repositories", "list_issues", "issue_write", "get_file_c
 
 CHOICES = {
     "Just the LLM": [],
-    "My MCP server": ["mine"],
+    "Our MCP server": ["ours"],
     "GitHub's MCP server": ["github"],
-    "Both servers": ["mine", "github"],
+    "GitHub's + our extra tools": ["github", "extra"],
 }
 
 
 def connection(name: str) -> dict:
-    return our_server("my_server.py") if name == "mine" else github_connection(tools=GITHUB_TOOLS, readonly=False)
+    if name == "ours":
+        return our_server("mcp_server.py")   # runs on this laptop
+    if name == "extra":
+        return our_server("team_tools.py")   # runs on this laptop
+    return github_connection(tools=GITHUB_TOOLS, readonly=False)  # runs at GitHub
 
 
 def text_of(content) -> str:

@@ -1,8 +1,6 @@
-"""Step 1, finished: your first MCP server, with three tools.
+"""Our first MCP server, with three GitHub tools.
 
-In class, create your own file called my_server.py and write it there.
-
-Test it from the server folder:   uv run mcp dev my_server.py
+Start it from the server folder:   uv run mcp dev mcp_server.py     (opens MCP Inspector)
 """
 from itertools import islice
 
@@ -11,7 +9,7 @@ from mcp.server import MCPServer
 
 from github_login import github_token
 
-mcp = MCPServer("my-server", log_level="WARNING")
+mcp = MCPServer("github-basics", log_level="WARNING")
 github = Github(auth=Auth.Token(github_token()))
 
 

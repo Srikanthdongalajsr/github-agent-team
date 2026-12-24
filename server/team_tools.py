@@ -13,7 +13,6 @@ Arguments use `owner` + `repo`, the same names GitHub's server uses, so the agen
 
 It uses MCP SDK version 2 (`MCPServer`) and has its own small project: server/pyproject.toml.
 Run it on its own, from the server folder:   uv run mcp dev team_tools.py     (opens MCP Inspector)
-In class you write a shorter version yourself, my_server.py. See my_server_step1.py and my_server_step2.py.
 """
 import os
 import re

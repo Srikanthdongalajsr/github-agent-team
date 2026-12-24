@@ -1,8 +1,8 @@
-"""Step 1: an agent that uses the MCP server YOU wrote (server/my_server.py).
+"""Step 1: an agent that uses our own MCP server (server/mcp_server.py).
 
-Run:  uv run day1/01_my_server.py repos       shows your repos
-      uv run day1/01_my_server.py issue       creates issue #1 in your bill-splitter copy
-      uv run day1/01_my_server.py "Which issues are open?"
+Run:  uv run day1/01_mcp_server.py repos       shows your repos
+      uv run day1/01_mcp_server.py issue       creates issue #1 in your bill-splitter copy
+      uv run day1/01_mcp_server.py "Which issues are open?"
 """
 import asyncio
 import sys
@@ -24,7 +24,7 @@ TASKS = {
 
 async def main(task: str):
     owner, repo = github_repo()
-    client = MultiServerMCPClient({"mine": our_server("my_server.py")})
+    client = MultiServerMCPClient({"ours": our_server("mcp_server.py")})
     tools = await client.get_tools()
     print(f"{len(tools)} tools loaded:", ", ".join(t.name for t in tools))
 
