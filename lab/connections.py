@@ -47,7 +47,7 @@ def our_server(file: str) -> dict:
     """A connection to a server in the server folder. The client starts it as a child process (stdio)."""
     path = ROOT / "server" / file
     if not path.exists():
-        raise SystemExit(f"server/{file} not found. Create it first (the finished one is server/my_server_finished.py).")
+        raise SystemExit(f"server/{file} not found. Create it first (stuck? copy server/my_server_step1.py).")
     return {
         "transport": "stdio",
         "command": "uv",  # the server has its own project, so it can use MCP SDK version 2

@@ -1,4 +1,4 @@
-"""The finished version of the server you write in class. Create your own file, my_server.py, and build it step by step.
+"""Step 2, finished: your three tools, plus three more that check your agent's work.
 
 Test it from the server folder:   uv run mcp dev my_server.py
 """
@@ -7,13 +7,12 @@ from itertools import islice
 from github import Auth, Github
 from mcp.server import MCPServer
 
-from team_tools import github_token, run_pr_tests
+from github_login import github_token
+from team_tools import run_pr_tests
 
 mcp = MCPServer("my-server", log_level="WARNING")
 github = Github(auth=Auth.Token(github_token()))
 
-
-# ------------------------------------------------ PART 1: three basic tools
 
 @mcp.tool()
 def list_my_repos() -> list[str]:
@@ -36,7 +35,7 @@ def create_issue(owner: str, repo: str, title: str, body: str) -> str:
     return issue.html_url
 
 
-# ------------------------------------------------ PART 2: what GitHub's server doesn't have
+# ------------------------------------------------ new in step 2
 
 @mcp.tool()
 def pr_risk_report(owner: str, repo: str, pull_number: int) -> dict:

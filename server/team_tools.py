@@ -13,7 +13,7 @@ Arguments use `owner` + `repo`, the same names GitHub's server uses, so the agen
 
 It uses MCP SDK version 2 (`MCPServer`) and has its own small project: server/pyproject.toml.
 Run it on its own, from the server folder:   uv run mcp dev team_tools.py     (opens MCP Inspector)
-In class you write a shorter version yourself, my_server.py. See my_server_finished.py.
+In class you write a shorter version yourself, my_server.py. See my_server_step1.py and my_server_step2.py.
 """
 import os
 import re
@@ -22,31 +22,14 @@ import stat
 import subprocess
 import sys
 import tempfile
-from functools import cache
-from pathlib import Path
 
-from dotenv import load_dotenv
 from github import Auth, Github, UnknownObjectException
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+from github_login import github_token
 
 mcp = MCPServer("team-tools", log_level="WARNING")
-
-
-@cache
-def github_token() -> str:
-    """Use the GitHub CLI login (`gh auth login`). Fall back to GITHUB_TOKEN in .env."""
-    if shutil.which("gh"):
-        # stdin=DEVNULL: this server talks MCP over stdin, so child processes must not touch it
-        done = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        if done.returncode == 0 and done.stdout.strip():
-            return done.stdout.strip()
-    token = os.getenv("GITHUB_TOKEN", "").strip()
-    if token:
-        return token
-    raise RuntimeError("No GitHub login found. Run `gh auth login`, or put GITHUB_TOKEN in .env.")
 
 
 def _repo(owner: str, repo: str):

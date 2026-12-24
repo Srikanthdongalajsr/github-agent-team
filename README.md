@@ -17,15 +17,6 @@ They can propose anything, but nobody can merge. You do that.
 
 Your copy starts with no issues and no pull requests. Your agents create them.
 
-## Two MCP servers
-
-| Server | What it is | Why |
-|---|---|---|
-| `github` | GitHub's official MCP server (remote) | We use its tools as they are and never rebuild them |
-| `team` | `server/team_tools.py`, our own (local, MCP SDK version 2) | Only the gaps: `run_pr_tests`, `pr_risk_report`, `changes_since_release`, plus a review checklist (resource) and a `review_pr` prompt |
-
-Each specialist loads only its own tools. The list is `AGENT_TOOLS` in `lab/connections.py`.
-
 ## Setup (once)
 
 ```bash
@@ -49,19 +40,19 @@ Use a new copy, not a fork: GitHub turns Issues off in forks.
 | Step | Run | You'll see |
 |---|---|---|
 | 0 | `uv run day1/00_weather_agent.py` | The smallest useful agent: two tools, where the second needs the first one's answer |
-| 1 | write `server/my_server.py` (part 1), then `cd server` and `uv run mcp dev my_server.py` | Your own MCP server with three tools, tested in MCP Inspector |
+| 1 | write `server/my_server.py`, then `cd server` and `uv run mcp dev my_server.py` | Your own MCP server with three tools, tested in MCP Inspector |
 | 1 | `uv run day1/01_my_server.py repos`, then `issue` | An agent uses your server and creates issue #1 |
-| 2 | `uv run day1/02_github_mcp.py issues` | The same job with GitHub's ready-made server |
+| 2 | `uv run day1/02_github_mcp.py issues` | The same job, with a server someone else built and runs online |
 | 2 | same, with `changelog` | A new branch, an edited file and PR #2. Merge it yourself on GitHub |
 | 2 | same, with `feature` | Your agent writes code and opens PR #3 |
-| 3 | add part 2 to `my_server.py`, then test it in MCP Inspector on PR #3 | The tools GitHub's server doesn't have |
+| 3 | add three more tools to `my_server.py`, then test them in MCP Inspector on PR #3 | Tools that check your agent's work |
 | 3 | `uv run day1/03_team_tools.py` | One agent uses both servers |
 | 4 | `uv run day1/04_team.py handoff 1` | Tara files a new issue |
 | 4 | `handoff 2` | Cody posts a review on PR #3 |
 | 4 | `handoff 3` | Rel opens a changelog pull request |
 | 4 | `supervisor 2` | The same team, the other pattern |
 
-Stuck on the server? The finished one is `server/my_server_finished.py`. To give your own server to the team, put `TEAM_SERVER=my_server.py` in `.env`.
+Stuck on the server? The finished ones are `server/my_server_step1.py` (first three tools) and `server/my_server_step2.py` (all six). To give your own server to the team, put `TEAM_SERVER=my_server.py` in `.env`.
 
 Want to see what too many tools cost? Run `uv run day1/extra_tool_count.py`.
 
@@ -83,3 +74,12 @@ Before step 8, run `uv run day2/attacks.py quiet` and paste what it prints into 
 | 10 | `uv run day2/10_safe_team.py` | Everything together |
 
 The code behind it is in `lab/guard.py`.
+
+## Two MCP servers
+
+| Server | What it is | Why |
+|---|---|---|
+| `github` | GitHub's official MCP server (remote) | We use its tools as they are and never rebuild them |
+| `team` | `server/team_tools.py`, our own (local, MCP SDK version 2) | Only the gaps: `run_pr_tests`, `pr_risk_report`, `changes_since_release`, plus a review checklist (resource) and a `review_pr` prompt |
+
+Each specialist loads only its own tools. The list is `AGENT_TOOLS` in `lab/connections.py`.
