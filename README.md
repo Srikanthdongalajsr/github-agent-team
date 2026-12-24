@@ -42,6 +42,7 @@ Use a new copy, not a fork: GitHub turns Issues off in forks.
 | 0 | `uv run day1/00_weather_agent.py` | The smallest useful agent: two tools, where the second needs the first one's answer |
 | 1 | open `server/mcp_server.py`, then `cd server` and `uv run mcp dev mcp_server.py` | Our own MCP server with three tools, tested in MCP Inspector |
 | 1 | `uv run day1/01_mcp_server.py repos`, then `issue` | An agent uses our server and creates issue #1 |
+| 2 | `uv run day1/02_github_mcp.py tools` | Every tool GitHub's server offers |
 | 2 | `uv run day1/02_github_mcp.py issues` | The same job, with a server someone else built and runs online |
 | 2 | same, with `changelog` | A new branch, an edited file and PR #2. Merge it yourself on GitHub |
 | 2 | same, with `feature` | Your agent writes code and opens PR #3 |

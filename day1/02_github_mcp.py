@@ -1,6 +1,9 @@
 """Step 2: the same agent, now with GitHub's official MCP server. Someone already wrote these tools for us.
 
-Run one task at a time, and look at your repo on GitHub after each one:
+First see everything GitHub's server offers (no LLM involved):
+  uv run day1/02_github_mcp.py tools
+
+Then give the agent only the tools it needs. Run one task at a time, and look at your repo on GitHub after each one:
   uv run day1/02_github_mcp.py issues       lists the open issues, like our own server did
   uv run day1/02_github_mcp.py changelog    new branch, edits CHANGELOG.md, opens PR #2
   uv run day1/02_github_mcp.py feature      new branch, writes code, opens PR #3
@@ -15,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from lab.config import github_repo, llm
+from lab.config import GITHUB_MCP_URL, github_repo, llm
 from lab.connections import github_connection
 
 TASKS = {
@@ -29,10 +32,21 @@ TASKS = {
                "Then open a pull request titled 'feat: split by percentage'.",
 }
 
-# Load only the tools the task needs. There is no merge tool here.
+# From all of GitHub's tools, we pick only what each task needs. There is no merge tool here.
 ISSUES = ["list_issues", "issue_write", "get_file_contents"]
 CHANGES = ["get_file_contents", "create_branch", "create_or_update_file", "create_pull_request"]
 TOOLS = {"issues": ISSUES, "changelog": CHANGES, "feature": CHANGES}
+
+
+async def show_all_tools():
+    """Connect to GitHub's MCP server and print every tool it has."""
+    everything = github_connection(readonly=False)
+    everything["url"] = GITHUB_MCP_URL + "x/all"  # all tools, not only the default set
+    tools = await MultiServerMCPClient({"github": everything}).get_tools()
+    for number, tool in enumerate(sorted(tools, key=lambda t: t.name), 1):
+        about = " ".join((tool.description or "").split())
+        print(f"{number:>3}  {tool.name:<42} {about[:70]}")
+    print(f"\nGitHub's MCP server has {len(tools)} tools. We didn't write any of them.")
 
 
 async def main(task: str):
@@ -56,4 +70,5 @@ async def main(task: str):
     print("\nAgent:", message.content)
 
 
-asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "issues"))
+task = sys.argv[1] if len(sys.argv) > 1 else "tools"
+asyncio.run(show_all_tools() if task == "tools" else main(task))
