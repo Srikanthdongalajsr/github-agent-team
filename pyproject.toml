@@ -10,4 +10,5 @@ dependencies = [
     "mcp>=1.30.0,<2",  # langchain-mcp-adapters needs v1. Our server uses v2: see server/pyproject.toml
     "pygithub>=2.11.0",
     "python-dotenv>=1.2.4",
+    "streamlit>=1.69.0",
 ]

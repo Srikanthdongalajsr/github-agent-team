@@ -52,6 +52,8 @@ Use a new copy, not a fork: GitHub turns Issues off in forks.
 | 4 | `handoff 3` | Rel opens a changelog pull request |
 | 4 | `supervisor 2` | The same team, the other pattern |
 
+**Prefer a chat page to the terminal?** Run `uv run streamlit run app.py`. Pick what the agent can use on the left, then ask it anything. You'll see every tool it calls.
+
 Stuck on the server? The finished ones are `server/my_server_step1.py` (first three tools) and `server/my_server_step2.py` (all six). To give your own server to the team, put `TEAM_SERVER=my_server.py` in `.env`.
 
 Want to see what too many tools cost? Run `uv run day1/extra_tool_count.py`.
