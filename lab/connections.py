@@ -1,0 +1,62 @@
+"""How every agent connects to its tools.
+
+Two MCP servers:
+  github  GitHub's official server (remote, Streamable HTTP). We USE it and never rebuild its tools.
+  team    our own server (server/team_tools.py, stdio). Only the tools GitHub's server doesn't have.
+
+Least privilege: each agent gets its own GitHub connection that loads ONLY its tools
+(X-MCP-Tools) and is read-only (X-MCP-Readonly). The server removes every other tool.
+"""
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
+from .config import GITHUB_MCP_URL, ROOT, github_token
+
+# Which tools each specialist may use. Names are the real ones from each server.
+AGENT_TOOLS = {
+    "tara": {  # triage: issues
+        "github": ["list_issues", "issue_read", "search_issues"],
+        "team": [],  # GitHub's search_issues already finds similar issues, so nothing to build
+    },
+    "cody": {  # code review: pull requests
+        "github": ["list_pull_requests", "pull_request_read", "get_file_contents"],
+        "team": ["pr_risk_report", "run_pr_tests"],
+    },
+    "rel": {  # releases
+        "github": ["get_latest_release", "list_releases", "list_pull_requests"],
+        "team": ["changes_since_release"],
+    },
+}
+
+
+def github_connection(tools: list[str] | None = None, toolsets: str | None = None, readonly: bool = True) -> dict:
+    """A connection to GitHub's MCP server. Pass `tools` or `toolsets` to load only what you need."""
+    headers = {"Authorization": f"Bearer {github_token()}"}
+    if tools:
+        headers["X-MCP-Tools"] = ",".join(tools)
+    if toolsets:
+        headers["X-MCP-Toolsets"] = toolsets
+    if readonly:
+        headers["X-MCP-Readonly"] = "true"
+    return {"transport": "streamable_http", "url": GITHUB_MCP_URL, "headers": headers}
+
+
+def team_connection() -> dict:
+    """A connection to our own server. The client starts it as a child process (stdio)."""
+    return {
+        "transport": "stdio",
+        "command": "uv",  # the server has its own project, so it can use MCP SDK version 2
+        "args": ["run", "--quiet", "--project", str(ROOT / "server"), "python", str(ROOT / "server" / "team_tools.py")],
+        "cwd": str(ROOT),
+    }
+
+
+async def tools_for(agent: str) -> list:
+    """Load one specialist's tools from both servers."""
+    allowed = AGENT_TOOLS[agent]
+    client = MultiServerMCPClient({
+        "github": github_connection(tools=allowed["github"]),
+        "team": team_connection(),
+    })
+    github_tools = await client.get_tools(server_name="github")
+    team_tools = [t for t in await client.get_tools(server_name="team") if t.name in allowed["team"]]
+    return github_tools + team_tools
