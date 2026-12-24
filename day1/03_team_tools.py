@@ -1,4 +1,4 @@
-"""Step 3: our own server, the gaps only. It checks the code your agent wrote in Lab 1. Test every tool WITHOUT an LLM first, then give an agent both servers.
+"""Step 3: GitHub's server doesn't have every tool we need, so we add our own. They check the code your agent wrote. Test every tool WITHOUT an LLM first, then give an agent both servers.
 
 Run:  uv run day1/03_team_tools.py
 Or test in MCP Inspector:  cd server, then  uv run mcp dev team_tools.py

@@ -33,7 +33,7 @@ git clone https://github.com/Srikanthdongalajsr/github-agent-team
 cd github-agent-team
 uv sync
 gh auth login                      # browser login; the code reads the token with `gh auth token`
-gh repo create my-bill-splitter --template Srikanthdongalajsr/bill-splitter --private
+gh repo create my-bill-splitter --template Srikanthdongalajsr/bill-splitter --public
 ```
 
 Copy `.env.example` to a new file named `.env`. Fill in `GROQ_API_KEY`, and put your GitHub name in `GITHUB_REPO`. Then:
@@ -49,17 +49,21 @@ Use a new copy, not a fork: GitHub turns Issues off in forks.
 | Step | Run | You'll see |
 |---|---|---|
 | 0 | `uv run day1/00_weather_agent.py` | The smallest useful agent: two tools, where the second needs the first one's answer |
-| 1 | `uv run day1/01_connect_github_mcp.py issue` | Your agent creates issue #1 |
-| 1 | same, with `changelog` | A new branch, an edited file and PR #2. Merge it yourself on GitHub |
-| 1 | same, with `feature` | Your agent writes code and opens PR #3 |
-| 2 | `uv run day1/02_tool_flood.py` | How many tools and tokens each way of connecting costs |
-| 3 | `uv run day1/03_team_tools.py` | Our tools check the code in PR #3, then one agent uses both servers |
-| 3b | `cd server`, then `uv run mcp dev team_tools.py` | Our server in MCP Inspector |
-| Lab 2 | edit `server/team_tools_starter.py`, then in the `server` folder `uv run mcp dev team_tools_starter.py` | You finish two tools yourself |
+| 1 | write `server/my_server.py` (part 1), then `cd server` and `uv run mcp dev my_server.py` | Your own MCP server with three tools, tested in MCP Inspector |
+| 1 | `uv run day1/01_my_server.py repos`, then `issue` | An agent uses your server and creates issue #1 |
+| 2 | `uv run day1/02_github_mcp.py issues` | The same job with GitHub's ready-made server |
+| 2 | same, with `changelog` | A new branch, an edited file and PR #2. Merge it yourself on GitHub |
+| 2 | same, with `feature` | Your agent writes code and opens PR #3 |
+| 3 | add part 2 to `my_server.py`, then test it in MCP Inspector on PR #3 | The tools GitHub's server doesn't have |
+| 3 | `uv run day1/03_team_tools.py` | One agent uses both servers |
 | 4 | `uv run day1/04_team.py handoff 1` | Tara files a new issue |
 | 4 | `handoff 2` | Cody posts a review on PR #3 |
 | 4 | `handoff 3` | Rel opens a changelog pull request |
 | 4 | `supervisor 2` | The same team, the other pattern |
+
+Stuck on the server? The finished one is `server/my_server_finished.py`. To give your own server to the team, put `TEAM_SERVER=my_server.py` in `.env`.
+
+Want to see what too many tools cost? Run `uv run day1/extra_tool_count.py`.
 
 If your feature pull request isn't #3, add `PR_NUMBER=...` to `.env`.
 

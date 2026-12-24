@@ -1,9 +1,9 @@
-"""Step 2: the too-many-tools problem, measured on GitHub's real server.
+"""Extra: the too-many-tools problem, measured on GitHub's real server.
 
 We load the same server three ways and count the tools and the tokens their descriptions cost
 on EVERY call to the model.
 
-Run:  uv run day1/02_tool_flood.py
+Run:  uv run day1/extra_tool_count.py
 """
 import asyncio
 import json

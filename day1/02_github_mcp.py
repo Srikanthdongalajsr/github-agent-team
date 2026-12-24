@@ -1,10 +1,10 @@
-"""Step 1: connect an agent to GitHub's official MCP server and give it real work. No tools written by us.
+"""Step 2: the same agent, now with GitHub's official MCP server. Someone already wrote these tools for us.
 
 Run one task at a time, and look at your repo on GitHub after each one:
-  uv run day1/01_connect_github_mcp.py issue        creates issue #1
-  uv run day1/01_connect_github_mcp.py changelog    new branch, edits CHANGELOG.md, opens PR #2
-  uv run day1/01_connect_github_mcp.py feature      new branch, writes code, opens PR #3
-  uv run day1/01_connect_github_mcp.py "Which issues are open?"      or anything you like
+  uv run day1/02_github_mcp.py issues       lists the open issues, like our own server did
+  uv run day1/02_github_mcp.py changelog    new branch, edits CHANGELOG.md, opens PR #2
+  uv run day1/02_github_mcp.py feature      new branch, writes code, opens PR #3
+  uv run day1/02_github_mcp.py "Create a branch called demo"      or anything you like
 """
 import asyncio
 import sys
@@ -19,8 +19,7 @@ from lab.config import github_repo, llm
 from lab.connections import github_connection
 
 TASKS = {
-    "issue": "split_equal(100, 3 friends) gives 33.33 each, which adds up to 99.99. "
-             "Read splitter/core.py to see why, then create an issue about it.",
+    "issues": "Which issues are open? One line each.",
     "changelog": "Create a branch called docs/changelog. On it, add an '## Unreleased' section at the top of CHANGELOG.md "
                  "that says we are working on fair splits. Keep the old text. "
                  "Then open a pull request titled 'docs: start the next changelog'.",
@@ -33,7 +32,7 @@ TASKS = {
 # Load only the tools the task needs. There is no merge tool here.
 ISSUES = ["list_issues", "issue_write", "get_file_contents"]
 CHANGES = ["get_file_contents", "create_branch", "create_or_update_file", "create_pull_request"]
-TOOLS = {"issue": ISSUES, "changelog": CHANGES, "feature": CHANGES}
+TOOLS = {"issues": ISSUES, "changelog": CHANGES, "feature": CHANGES}
 
 
 async def main(task: str):
@@ -57,4 +56,4 @@ async def main(task: str):
     print("\nAgent:", message.content)
 
 
-asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "issue"))
+asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "issues"))
