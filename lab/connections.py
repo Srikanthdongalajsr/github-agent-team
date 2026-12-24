@@ -30,11 +30,25 @@ AGENT_TOOLS = {
 
 
 def github_connection(tools: list[str] | None = None, toolsets: str | None = None, readonly: bool = True) -> dict:
-    """A connection to GitHub's MCP server. Pass `tools` or `toolsets` to load only what you need."""
+    """A connection to GitHub's MCP server. Pass `tools` or `toolsets` to load only what you need.
+    e.g. tools=["list_issues", "issue_write"] or toolsets="default" or toolsets="default,search". The server
+    removes every other tool. If you pass `readonly=True`, the server will reject any write attempts (like creating a branch or opening a pull request).
+
+    result:
+    {
+        "transport": "streamable_http",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "headers": {
+        "Authorization": "Bearer <your login>",
+        "X-MCP-Tools": "list_issues,issue_write"
+        }
+    }
+    """
     headers = {"Authorization": f"Bearer {github_token()}"}
     if tools:
         headers["X-MCP-Tools"] = ",".join(tools)
     if toolsets:
+        # for toolsets: https://github.com/github/github-mcp-server#available-toolsets
         headers["X-MCP-Toolsets"] = toolsets
     if readonly:
         headers["X-MCP-Readonly"] = "true"
