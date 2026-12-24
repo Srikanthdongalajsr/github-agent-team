@@ -1,11 +1,13 @@
 """Day 2: what we put around the team to make it safe. The agents themselves don't change.
 
-  Tracer          shows every step the team takes
+  Tracer          shows every step the team takes, in the terminal
+  langfuse        the same steps on a web page (only if you add the keys to .env)
   Limits          stops the team when its budget is used up
   approval        asks a person before a risky action
   MarkUntrusted   labels text from GitHub, so the agent doesn't obey it
 """
 import asyncio
+import os
 import time
 
 from langchain.agents.middleware import AgentMiddleware, HumanInTheLoopMiddleware, hook_config
@@ -53,6 +55,14 @@ class Tracer(BaseCallbackHandler):
         return f"{len(self.steps)} steps, {self.tokens:,} tokens, {time.time() - self.start:.0f} seconds, about ${self.cost:.4f}"
 
 
+def langfuse_tracer() -> list:
+    """The same idea as our Tracer, but the steps go to a web page. No keys in .env? Then it stays off."""
+    if not os.getenv("LANGFUSE_PUBLIC_KEY"):
+        return []
+    from langfuse.langchain import CallbackHandler
+    return [CallbackHandler()]
+
+
 # ---------- 2. Stop when the budget is used up
 
 class Limits(AgentMiddleware):
@@ -78,11 +88,16 @@ async def run(agent, request, tracer=None, max_seconds: int = 120):
     """Run an agent, and give up after max_seconds."""
     if isinstance(request, str):
         request = {"messages": [{"role": "user", "content": request}]}
-    config = {"callbacks": [tracer] if tracer else [], "configurable": {"thread_id": "1"}}
+    langfuse = langfuse_tracer()
+    config = {"callbacks": ([tracer] if tracer else []) + langfuse, "configurable": {"thread_id": "1"}}
     try:
         return await asyncio.wait_for(agent.ainvoke(request, config), timeout=max_seconds)
     except TimeoutError:
         return {"messages": [AIMessage(f"I stopped early after {max_seconds} seconds. Please check this one yourself.")]}
+    finally:
+        if langfuse:
+            from langfuse import get_client
+            get_client().flush()  # send everything before the script ends
 
 
 # ---------- 3. Ask a person first
