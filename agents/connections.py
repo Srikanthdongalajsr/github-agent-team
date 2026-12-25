@@ -56,7 +56,18 @@ def github_connection(tools: list[str] | None = None, toolsets: str | None = Non
 
 
 def our_server(file: str) -> dict:
-    """A connection to a server in the server folder. The client starts it as a child process (stdio)."""
+    """A connection to a server in the server folder. The client starts it as a child process (stdio).
+    
+    eg: our_server("team_tools.py")  # the server has its own project, so it can use MCP SDK version 2
+
+    example result:
+    {
+        "transport": "stdio",
+        "command": "uv",
+        "args": ["run", "--quiet", "--project", "/path/to/server", "python", "/path/to/server/team_tools.py"],
+        "cwd": "/path/to/workshop",
+    }
+    """
     path = ROOT / "server" / file
     return {
         "transport": "stdio",

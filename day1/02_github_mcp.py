@@ -54,14 +54,20 @@ async def show_all_tools():
 
 async def main(task: str):
     owner, repo = github_repo()
-    client = MultiServerMCPClient({"github": github_connection(tools=TOOLS.get(task, ISSUES + CHANGES[1:]), readonly=False)})
+    client = MultiServerMCPClient({
+        "github": github_connection(tools=TOOLS.get(task, ISSUES + CHANGES[1:]), readonly=False)
+    })
     tools = await client.get_tools()
     print(f"{len(tools)} tools loaded:", ", ".join(t.name for t in tools))
 
-    agent = create_agent(llm(), tools, system_prompt=(
+    agent = create_agent(
+        llm(), 
+        tools, 
+        system_prompt=(
         f"You help maintain the GitHub repo {owner}/{repo}. The main branch is called main. "
         "Do exactly what is asked, once. To change a file, read it first and send back the whole file. "
-        "End with a link to what you made."))
+        "End with a link to what you made.")
+    )
 
     # print every action as it happens
     request = {"messages": [{"role": "user", "content": TASKS.get(task, task)}]}

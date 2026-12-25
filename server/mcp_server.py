@@ -1,4 +1,4 @@
-"""Our first MCP server, with three GitHub tools.
+"""Our first MCP server, with a simple add tool and three GitHub tools.
 
 Start it from the server folder:   uv run mcp dev mcp_server.py     (opens MCP Inspector)
 """
@@ -11,6 +11,12 @@ from github_login import github_token
 
 mcp = MCPServer("github-basics", log_level="WARNING")
 github = Github(auth=Auth.Token(github_token()))
+
+
+@mcp.tool()
+def add(a: int, b: int) -> str:
+    """Add two numbers."""
+    return f"The sum of {a} and {b} is {a + b}."
 
 
 @mcp.tool()
@@ -35,4 +41,9 @@ def create_issue(owner: str, repo: str, title: str, body: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    # stdio is the default: the client starts this file and talks to it on the same laptop
+    mcp.run(transport="stdio")
+
+    # To run it as a web server instead, use this line. 
+    # Clients connect to http://127.0.0.1:8000/mcp
+    # mcp.run(transport="streamable-http", host="127.0.0.1", port=8000)

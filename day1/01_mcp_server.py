@@ -21,6 +21,21 @@ TASKS = {
     "issue": "Splitting 100 between 3 friends gives 33.33 each, which adds up to 99.99. Create an issue about it.",
 }
 
+# """
+# {
+#   "mcpServers": {
+#     "github-basics": {
+#       "command": "uv",
+#       "args": [
+#         "--directory",
+#         "/path/to/server",
+#         "run",
+#         "mcp_server.py"
+#       ]
+#     }
+#   }
+# }
+# """
 
 async def main(task: str):
     owner, repo = github_repo()
