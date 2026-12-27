@@ -44,7 +44,13 @@ async def show_all_tools():
     everything["url"] = GITHUB_MCP_URL + "x/all"  # all tools, not only the default set
     print("Connecting to GitHub's MCP server at", everything["url"])
     print("The request:", {**everything, "headers": "<my login, hidden>"})
-    client = MultiServerMCPClient({"github": everything})
+
+    client = MultiServerMCPClient(
+        {
+            "github": everything
+            }
+        )
+    
     tools = await client.get_tools()
     for number, tool in enumerate(sorted(tools, key=lambda t: t.name), 1):
         about = " ".join((tool.description or "").split())

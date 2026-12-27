@@ -42,6 +42,8 @@ city = sys.argv[1] if len(sys.argv) > 1 else "Pune"
 agent = create_agent(llm(), [get_weather, save_report], system_prompt="You write short weather reports.")
 result = agent.invoke({"messages": [{"role": "user", "content": f"Create a weather report for {city} and save it."}]})
 
+# Create a report with \"this is just some text\" and save it.
+
 # Every step the agent took, in order
 for message in result["messages"]:
     for call in getattr(message, "tool_calls", []):

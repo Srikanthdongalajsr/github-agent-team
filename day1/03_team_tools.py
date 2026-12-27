@@ -38,7 +38,7 @@ async def main():
     client = MultiServerMCPClient({
         "github": github_connection(tools=AGENT_TOOLS["cody"]["github"]),
         "team": team_connection(),
-    })
+    }) # ["list_pull_requests", "pull_request_read", "get_file_contents", "add_issue_comment"]
 
     # Tools
     all_tools = await client.get_tools()

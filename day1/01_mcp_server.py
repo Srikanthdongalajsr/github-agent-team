@@ -43,7 +43,11 @@ async def main(task: str):
     tools = await client.get_tools()
     print(f"{len(tools)} tools loaded:", ", ".join(t.name for t in tools))
 
-    agent = create_agent(llm(), tools, system_prompt=f"You help maintain the GitHub repo {owner}/{repo}. Do exactly what is asked, once.")
+    agent = create_agent(
+        llm(), 
+        tools, 
+        system_prompt=f"You help maintain the GitHub repo {owner}/{repo}. Do exactly what is asked, once."
+    )
     request = {"messages": [{"role": "user", "content": TASKS.get(task, task)}]}
     async for step in agent.astream(request, stream_mode="updates"):  # print every action as it happens
         for update in step.values():
